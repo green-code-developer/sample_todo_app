@@ -29,11 +29,6 @@ spring:
       # 100ぐらいが多いのかも
       maximumPoolSize: 5
 
-  # セッション情報をpostgres に格納
-  # web サーバ冗長化時にweb サーバ間でsession 情報を共有できる
-  session:
-    store-type: jdbc
-
   # ローカル設定　ここから
   # intelliJ でhtml, css, js の変更が即時反映される
   thymeleaf:
@@ -46,7 +41,7 @@ spring:
 
 # Actuator
 # 稼働確認だけ有効にしている。ロードバランサ環境で必要になることが多い
-# http://localhost:56480/public/monitor/health
+# http://localhost:61120/public/monitor/health
 # 他の有用な機能を有効化する場合は、外部からさせない配慮が必要
 management:
   endpoints:
@@ -64,3 +59,7 @@ app:
   # 環境毎に名称を変える
   # 誤ってローカルと思い込んで本番で作業する事故を防ぐ目的
   name: やること(ローカル)
+  # アプリを公開しているドメイン。パスキーの RP ID にも使う
+  domain: localhost
+  # アプリの URL。パスキーで許可するオリジンにも使うので、末尾の / やパスは付けない
+  url: http://${app.domain}:${server.port}

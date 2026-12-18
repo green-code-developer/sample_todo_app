@@ -1,12 +1,13 @@
 package jp.green_code.shared.dto;
 
+import java.io.Serializable;
 import java.util.List;
 
 import static jp.green_code.shared.dto.ValidationStepResult.ValidationFlow.FAIL_TO_STOP;
 import static jp.green_code.shared.dto.ValidationStepResult.ValidationFlow.OK;
 import static jp.green_code.shared.dto.ValidationStepResult.ValidationFlow.OK_BUT_STOP;
 
-public record ValidationStepResult(ValidationFlow flow, List<ValidationError> errors) {
+public record ValidationStepResult(ValidationFlow flow, List<ValidationError> errors) implements Serializable {
 
     public enum ValidationFlow {
         // 正常（後続を実行）

@@ -1,10 +1,13 @@
 package jp.green_code.shared.dto;
 
+import java.io.Serializable;
+
 /**
  * ページングリクエスト
  *   Form が継承して使えるようにrecord ではなくclass で作成
+ *   継承したForm がセッションに入るのでSerializable にする。ここに付けないとページ番号が復元されない
  */
-public class PageRequest {
+public class PageRequest implements Serializable {
 
     public final int MAX_PAGE_SIZE = 1000;
     public final int DEFAULT_PAGE_SIZE = 10;

@@ -1,11 +1,13 @@
 package jp.green_code.todo.domain.dto;
 
+import java.io.Serializable;
+
 import org.jspecify.annotations.Nullable;
 
 /**
  * Todo 登録・更新フォーム
  */
-public class TodoDto {
+public class TodoDto implements Serializable {
     // 新規の場合はnull
     @Nullable
     private Long todoId;

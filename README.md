@@ -54,7 +54,7 @@ cd [プロジェクトルートのパス]
 
 以下の URL にアクセスすると Todo 一覧画面が表示されます
 
-http://localhost:56480
+http://localhost:61120
 
 ## 3. 補足
 
