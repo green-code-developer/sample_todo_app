@@ -63,3 +63,6 @@ app:
   domain: localhost
   # アプリの URL。パスキーで許可するオリジンにも使うので、末尾の / やパスは付けない
   url: http://${app.domain}:${server.port}
+  passkey:
+    # 最後のログインからアカウントを残す日数。過ぎると自動で削除する
+    retention-days: 7

@@ -100,7 +100,8 @@ App.SideMenuDefinition = {
     // 属性「data-side-menu-key」の値 : URLのプレフィックス
     '/list': 'list',
     '/list/': 'list',
-    '/new': 'new'
+    '/new': 'new',
+    '/passkey': 'passkey'
 }
 
 // バーガーメニュー

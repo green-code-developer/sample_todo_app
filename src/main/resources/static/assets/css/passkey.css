@@ -1,0 +1,69 @@
+/* todo の画面より少し広い。枠の中で、ボタンとチェックボックスを横に並べるため */
+.app-passkey {
+  max-width: 44rem;
+}
+.app-passkey section {
+  margin: 2rem 0;
+}
+/* 影の代わりに、入力欄と同じ色の線で囲む */
+.app-passkey .box {
+  border: 1px solid var(--bulma-border);
+  box-shadow: none;
+}
+/* 案内画面の「初めての方」と「登録済みの方」。違いが分かるように広く空ける */
+.app-passkey section.box {
+  margin: 3rem 0;
+}
+.app-passkey h2 {
+  margin-bottom: .5rem;
+}
+.app-passkey ul {
+  list-style: disc;
+  margin: 0 0 1rem 1.5rem;
+}
+.app-passkey p {
+  margin-bottom: .75rem;
+}
+.app-passkey dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .25rem 1rem;
+}
+/* ボタンと、その隣のチェックボックス */
+.app-passkey-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin: 1rem 0 .5rem;
+}
+/* 主な操作がタッチの端末（スマホやタブレット）では、自分の画面の QR コードを読み取れないので出さない */
+@media (pointer: coarse) {
+  .app-passkey-qr {
+    display: none;
+  }
+}
+.app-passkey-credential form {
+  margin-top: 1rem;
+}
+/* 狭い画面では項目名と値を縦に並べる */
+@media screen and (max-width: 767px) {
+  .app-passkey dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .app-passkey dd {
+    margin-bottom: .5rem;
+  }
+}
+
+/* ニックネーム。ロゴと同じ色にする */
+.app-passkey-name {
+  color: var(--app-name-color);
+}
+
+/* 狭い画面でも、通知メッセージが細長くならないようにする */
+.app-notification {
+  width: max-content;
+  max-width: min(44rem, calc(100% - 2rem));
+}

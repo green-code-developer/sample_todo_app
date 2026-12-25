@@ -17,6 +17,9 @@ repositories {
 	mavenCentral()
 }
 
+// webauthn4j-core と webauthn4j-test は同じ版に揃える
+def webauthn4jVersion = '0.32.1.RELEASE'
+
 dependencies {
 	// Spring web
 	implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -31,6 +34,8 @@ dependencies {
 	runtimeOnly 'org.postgresql:postgresql'
 	// セキュリティ
 	implementation 'org.springframework.boot:spring-boot-starter-security'
+	// パスキー（WebAuthn）の検証
+	implementation "com.webauthn4j:webauthn4j-core:${webauthn4jVersion}"
 	// 主にStringUtils を利用
 	implementation 'org.apache.commons:commons-lang3:3.18.0'
 	// ファイル操作で利用
@@ -40,6 +45,8 @@ dependencies {
 	// テスト
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	// パスキーの認証器の代わり
+	testImplementation "com.webauthn4j:webauthn4j-test:${webauthn4jVersion}"
 	// webjar ここから
 	implementation 'org.webjars:font-awesome:6.5.2'
 	// webjar ここまで

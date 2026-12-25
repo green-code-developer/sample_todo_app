@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!--/* パスキーの画面で共通の head */-->
+<th:block th:fragment="head" th:remove="tag">
+    <th:block th:replace="~{layout/head::head}"/>
+    <!--/* JavaScript から POST するときに使う */-->
+    <meta name="app-csrf-token" th:content="${_csrf.token}"/>
+    <meta name="app-csrf-header" th:content="${_csrf.headerName}"/>
+    <!--/* ブラウザの中で失敗したときに出すメッセージ */-->
+    <meta name="app-registration-failed" th:content="${@messageComponent.getMessage('notification.registration-failed')}"/>
+    <meta name="app-already-registered" th:content="${@messageComponent.getMessage('notification.passkey-already-registered')}"/>
+    <meta name="app-login-failed" th:content="${@messageComponent.getMessage('notification.login-failed')}"/>
+    <meta name="app-stale-page" th:content="${@messageComponent.getMessage('notification.stale-page')}"/>
+    <link rel="stylesheet" th:href="@{/assets/css/passkey.css}"/>
+    <script th:src="@{/assets/js/passkey.js}"></script>
+</th:block>
+</html>
