@@ -155,13 +155,13 @@ public class TestPasskey {
     void registrationLog(CapturedOutput output) {
         signUp(browser, authenticator);
         browser.addPasskey(newAuthenticator(new AAGUID(UNKNOWN)));
-        var format = "| END %s passkeyAccountId=" + accountId() + ",name=\"" + name + "\",aaguid=%s ";
+        var format = "| END %s passkeyAccountId=" + accountId() + ",name=" + name + ",aaguid=%s ";
         assertTrue(output.getOut().contains(format.formatted("signUp", APPLE)));
         assertTrue(output.getOut().contains(format.formatted("addCredential", UNKNOWN)));
 
         // 改行を含む名前でも 1 行に収まる
         assertEquals(200, newBrowser().register(newAuthenticator(AAGUID.ZERO), name + "\\nEND").statusCode());
-        assertTrue(output.getOut().contains(",name=\"" + name + "\\nEND\",aaguid="));
+        assertTrue(output.getOut().contains(",name=" + name + " END,aaguid="));
     }
 
     @Test
@@ -175,7 +175,7 @@ public class TestPasskey {
         var encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(clientData.getBytes(UTF_8));
         var fakeJson = json.replaceAll("\"clientDataJSON\":\"[^\"]+\"", "\"clientDataJSON\":\"" + encoded + "\"");
         assertFailed(REGISTRATION_FAILED, browser.postJson("/passkey/guest/registration", fakeJson));
-        assertTrue(output.getOut().contains("x\\nEND " + name));
+        assertTrue(output.getOut().contains("x END " + name));
         assertFalse(output.getOut().contains("\nEND " + name));
     }
 

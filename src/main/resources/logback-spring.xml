@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <configuration>
-  <!-- 外から届いた値で偽の行を作られないように、メッセージの中の改行を \n という文字に置き換える -->
-  <property name="PATTERN" value="[%d] %p %C{1}:%L thread=%thread accountId=%X{ACCOUNT_ID} | %replace(%msg){'[\r\n]+', '\\n'} %n"/>
+  <!-- 外から届いた値で表示を偽られないように、メッセージの中の制御文字（改行、タブ、ESC など）を空白に置き換える -->
+  <property name="PATTERN" value="[%d] %p %C{1}:%L thread=%thread accountId=%X{ACCOUNT_ID} | %replace(%msg){'\p{Cc}+', ' '} %n"/>
 
   <property name="MAX_SIZE" value="50MB" />
   <property name="MAX_HISTORY" value="99999999" />

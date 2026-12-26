@@ -1,7 +1,6 @@
 package jp.green_code.todo.domain.service;
 
 import com.webauthn4j.data.AuthenticationData;
-import jp.green_code.shared.component.JsonComponent;
 import jp.green_code.shared.component.LogFormatter;
 import jp.green_code.shared.dto.MessageKey;
 import jp.green_code.shared.exception.AppBadRequestException;
@@ -62,11 +61,10 @@ public class PasskeyAccountService {
     private final TransactionTemplate transactionTemplate;
     private final AppProperties appProperties;
     private final ZoneId zoneId;
-    private final JsonComponent jsonComponent;
     private final LogFormatter logFormatter;
     private final Logger log = getLogger(this.getClass());
 
-    public PasskeyAccountService(PasskeyAccountRepository passkeyAccountRepository, PasskeyCredentialRepository passkeyCredentialRepository, PasskeyChallengeService passkeyChallengeService, PasskeyVerifier passkeyVerifier, TransactionTemplate transactionTemplate, AppProperties appProperties, ZoneId zoneId, JsonComponent jsonComponent, LogFormatter logFormatter) {
+    public PasskeyAccountService(PasskeyAccountRepository passkeyAccountRepository, PasskeyCredentialRepository passkeyCredentialRepository, PasskeyChallengeService passkeyChallengeService, PasskeyVerifier passkeyVerifier, TransactionTemplate transactionTemplate, AppProperties appProperties, ZoneId zoneId, LogFormatter logFormatter) {
         this.passkeyAccountRepository = passkeyAccountRepository;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
         this.passkeyChallengeService = passkeyChallengeService;
@@ -74,7 +72,6 @@ public class PasskeyAccountService {
         this.transactionTemplate = transactionTemplate;
         this.appProperties = appProperties;
         this.zoneId = zoneId;
-        this.jsonComponent = jsonComponent;
         this.logFormatter = logFormatter;
     }
 
@@ -161,11 +158,10 @@ public class PasskeyAccountService {
         log.info(logFormatter.end(methodName(), toLogString(account, credential)));
     }
 
-    /** 名前は利用者が自由に決めるので、改行などをエスケープするために JSON の文字列にする */
     private String toLogString(PasskeyAccountEntity account, PasskeyCredentialEntity credential) {
         return "passkeyAccountId=%d,name=%s,aaguid=%s".formatted(
                 account.getPasskeyAccountId(),
-                jsonComponent.toJson(requireNonNull(account.getName())),
+                account.getName(),
                 credential.getAaguid());
     }
 

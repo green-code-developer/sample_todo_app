@@ -61,7 +61,7 @@ public class TestTodoService {
         assertFalse(((Invalid<TodoEntity>) result).errors().get("detail").errors().isEmpty());
     }
 
-    // 改行を含む値を送られても、ログに偽の行を作られない
+    // 改行や ESC（端末の表示を操作できる）を含む値を送られても、ログに偽の行を作られない
     @Test
     @ExtendWith(OutputCaptureExtension.class)
     void logIsOneLine(CapturedOutput output) {
@@ -71,14 +71,15 @@ public class TestTodoService {
         todoService.search(searchDto);
 
         var dto = new TodoDto();
-        dto.setDetail("x\nEND detail");
+        dto.setDetail("x\u001bEND detail");
         // 行を残さないように、バリデーションエラーにする
         dto.setTodoStatus("@");
         todoService.save(dto);
 
         for (var value : List.of("END word", "END status", "END detail")) {
-            assertTrue(output.getOut().contains("x\\n" + value), value);
+            assertTrue(output.getOut().contains("x " + value), value);
             assertFalse(output.getOut().contains("\n" + value), value);
+            assertFalse(output.getOut().contains("\u001b" + value), value);
         }
     }
 
