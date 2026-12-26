@@ -22,6 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -161,6 +162,21 @@ public class TestPasskey {
         // 改行を含む名前でも 1 行に収まる
         assertEquals(200, newBrowser().register(newAuthenticator(AAGUID.ZERO), name + "\\nEND").statusCode());
         assertTrue(output.getOut().contains(",name=\"" + name + "\\nEND\",aaguid="));
+    }
+
+    @Test
+    @DisplayName("検証に失敗した応答に改行が入っていても、ログは 1 行に収まる")
+    @ExtendWith(OutputCaptureExtension.class)
+    void failureLog(CapturedOutput output) {
+        var options = browser.registrationOptions(name);
+        var json = browser.createCredential(authenticator, options);
+        // オリジンは送る側が自由に決められる
+        var clientData = "{\"type\":\"webauthn.create\",\"challenge\":\"AAAA\",\"origin\":\"x\\nEND " + name + "\"}";
+        var encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(clientData.getBytes(UTF_8));
+        var fakeJson = json.replaceAll("\"clientDataJSON\":\"[^\"]+\"", "\"clientDataJSON\":\"" + encoded + "\"");
+        assertFailed(REGISTRATION_FAILED, browser.postJson("/passkey/guest/registration", fakeJson));
+        assertTrue(output.getOut().contains("x\\nEND " + name));
+        assertFalse(output.getOut().contains("\nEND " + name));
     }
 
     @Test

@@ -20,8 +20,10 @@ public class LogFormatter {
         return "END %s %s".formatted(method, msg);
     }
 
+    /** msg には外から届いた値が入ることがあるので、改行などをエスケープするために JSON の文字列にする */
     public String error(String method, String msg) {
-        return "ERROR %s %s".formatted(method, msg);
+        var message = jsonComponent.toJson(msg);
+        return "ERROR %s %s".formatted(method, message);
     }
 
     public String validationError(String method, Validated.Invalid<?> invalid) {
