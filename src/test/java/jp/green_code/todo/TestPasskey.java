@@ -44,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 /**
- * パスキー認証の受入条件のうち、（実機）以外を確かめる
- * 見出しの番号は docs/specs/0001-パスキー認証/spec-0001-1-要件.md の受入条件に対応する
+ * パスキー認証の動作のうち、実機が要るもの以外を確かめる
+ * 見出しの番号は docs/specs/0001-パスキー認証/spec-0001-1-要件.md の「やりたいこと」に対応する
  */
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 public class TestPasskey {

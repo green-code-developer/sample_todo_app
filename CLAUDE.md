@@ -15,6 +15,7 @@ Spring Boot + PostgreSQL + Thymeleaf の Todo アプリ。サンプルとして�
 1. spec を先に書く（todo の変更は `docs/spec.md`、おまけは `docs/specs/`）
 2. 人間の承認を得てから実装する
 3. テストを通す
+4. spec を薄くする。コード、DDL、テストを見れば分かることを消し、要件、設計の要点、理由を残す
 
 曖昧な点は推測で実装せず、確認する。
 
