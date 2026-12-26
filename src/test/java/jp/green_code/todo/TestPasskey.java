@@ -337,6 +337,20 @@ public class TestPasskey {
         assertLoggedIn(true, browser);
     }
 
+    @Test
+    @DisplayName("同じブラウザから同時に届いても、どちらも成功する")
+    void requestsAtTheSameTime() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            // どちらのリクエストも、セッションにまだない値を保存する
+            var otherBrowser = newBrowser();
+            var csrfToken = otherBrowser.csrfToken();
+            Callable<Integer> options = () -> otherBrowser.postJsonAsync("/passkey/guest/authentication/options", csrfToken, "{}").join().statusCode();
+            assertEquals(List.of(200, 200), atTheSameTime(options, options));
+            Callable<Integer> todoList = () -> otherBrowser.get("/list").statusCode();
+            assertEquals(List.of(200, 200), atTheSameTime(todoList, todoList));
+        }
+    }
+
     // ---- 2-4 テーブル設計を試す
 
     @Test
