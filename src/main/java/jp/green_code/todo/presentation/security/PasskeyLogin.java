@@ -9,9 +9,10 @@ import java.time.OffsetDateTime;
  * セッションに持つログイン情報
  * アカウント名は持たない。アカウントを消したあとも、他のブラウザのセッションは DB に残るため
  *
- * @param loggedInAt このセッションでログインした日時
+ * @param passkeyCredentialId このセッションのログインに使ったパスキー
+ * @param loggedInAt          このセッションでログインした日時
  */
-public record PasskeyLogin(long passkeyAccountId, OffsetDateTime loggedInAt) implements AuthenticatedPrincipal, Serializable {
+public record PasskeyLogin(long passkeyAccountId, long passkeyCredentialId, OffsetDateTime loggedInAt) implements AuthenticatedPrincipal, Serializable {
 
     /** Spring Session が spring_session.principal_name に保存する */
     @Override

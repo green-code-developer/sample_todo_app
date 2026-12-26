@@ -97,14 +97,19 @@
                         <dt>認証器の製品名</dt>
                         <dd class="app-passkey-authenticator" th:text="${credential.authenticatorName ?: '不明（主な製品しか判別できません）'}"></dd>
                     </dl>
-                    <!--/* 最後の 1 件は削除できない */-->
-                    <form th:if="${1 < credentials.size()}" th:action="@{/passkey/member/delete}" method="post"
-                          data-confirm="このパスキーを削除します。パソコンやスマホに残ったパスキーは、それぞれの設定から削除してください。">
-                        <input type="hidden" name="passkeyCredentialId" th:value="${credential.passkeyCredentialId}">
-                        <button class="button is-small has-text-danger-40">
-                            <i class="fa-solid fa-trash app-gap-right-small" aria-hidden="true"></i>このパスキーを削除
-                        </button>
-                    </form>
+                    <div class="app-passkey-credential-footer">
+                        <!--/* 最後の 1 件は削除できない */-->
+                        <form th:if="${1 < credentials.size()}" th:action="@{/passkey/member/delete}" method="post"
+                              data-confirm="このパスキーを削除します。パソコンやスマホに残ったパスキーは、それぞれの設定から削除してください。">
+                            <input type="hidden" name="passkeyCredentialId" th:value="${credential.passkeyCredentialId}">
+                            <button class="button is-small has-text-danger-40">
+                                <i class="fa-solid fa-trash app-gap-right-small" aria-hidden="true"></i>このパスキーを削除
+                            </button>
+                        </form>
+                        <span th:if="${credential.usedForLogin}" class="app-passkey-used">
+                            <i class="fa-solid fa-check app-gap-right-small" aria-hidden="true"></i>今回のログインに使用
+                        </span>
+                    </div>
                 </div>
                 <div class="app-passkey-action">
                     <button type="button" class="button is-primary" data-passkey-add>パスキーを追加</button>

@@ -563,6 +563,29 @@ public class TestPasskey {
         assertEquals(1, count(body, "app-passkey-bs\">いいえ（false）<"));
     }
 
+    @Test
+    @DisplayName("今回のログインに使ったパスキーにだけ印が付く")
+    void usedForLogin() {
+        var phone = newAuthenticator(new AAGUID(UNKNOWN));
+        signUp(browser, authenticator);
+        assertEquals(List.of(true), usedForLogin(browser));
+        // 追加しても動かない
+        assertEquals(200, browser.addPasskey(phone).statusCode());
+        assertEquals(List.of(true, false), usedForLogin(browser));
+
+        // 別のブラウザで別のパスキーを使っても、元の画面の印は変わらない
+        var otherBrowser = newBrowser();
+        assertEquals(200, otherBrowser.login(phone).statusCode());
+        assertEquals(List.of(false, true), usedForLogin(otherBrowser));
+        assertEquals(List.of(true, false), usedForLogin(browser));
+
+        // 使ったパスキーを削除すると、どれにも付かない
+        var usedId = credentialIds().getFirst().toString();
+        assertRedirect("/passkey", browser.postForm("/passkey/member/delete", Map.of("passkeyCredentialId", usedId)));
+        assertEquals(List.of(false), usedForLogin(browser));
+        assertEquals(List.of(true), usedForLogin(otherBrowser));
+    }
+
     // ---- 3-3 気軽に試せる
 
     @Test
@@ -706,6 +729,13 @@ public class TestPasskey {
             })).toList();
             return List.of(futures.getFirst().get(), futures.getLast().get());
         }
+    }
+
+    /** 一覧のパスキーごとに、今回のログインに使った印があるか */
+    private static List<Boolean> usedForLogin(PasskeyTestBrowser browser) {
+        var body = browser.get("/passkey").body();
+        var boxes = body.split("app-passkey-credential\"", -1);
+        return Stream.of(boxes).skip(1).map(box -> box.contains("今回のログインに使用")).toList();
     }
 
     private static int count(String text, String part) {

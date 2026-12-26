@@ -43,7 +43,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 
 /**
  * アカウントとパスキーの登録・ログイン・削除。Controller から呼ぶ処理の順番は、ここに書く
- *
+ * <p>
  * チャレンジを取り出すメソッドだけは、クラスのトランザクションから外す（NOT_SUPPORTED）
  *   取り出しを先に確定させ、検証と保存はそのあと transactionTemplate で別のトランザクションにするため。
  *   同じトランザクションにすると、検証の失敗で取り出しまで取り消され、同じチャレンジをもう一度使えてしまう
@@ -109,9 +109,13 @@ public class PasskeyAccountService {
         return new RegistrationOptions(pending, issued.options());
     }
 
+    /** 登録またはログインに成功したアカウントと、使ったパスキー */
+    public record LoginResult(PasskeyAccountEntity account, long passkeyCredentialId) {
+    }
+
     /** アカウントとパスキーを同時に登録する */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public PasskeyAccountEntity signUp(PendingRegistration pending, String responseJson) {
+    public LoginResult signUp(PendingRegistration pending, String responseJson) {
         var challenge = passkeyChallengeService.take(pending.passkeyChallengeId(), REGISTRATION);
         var credential = passkeyVerifier.verifyRegistration(responseJson, challenge);
 
@@ -126,7 +130,8 @@ public class PasskeyAccountService {
         });
 
         log.info(logFormatter.end(methodName(), toLogString(account, credential)));
-        return account;
+        var passkeyCredentialId = requireNonNull(credential.getPasskeyCredentialId());
+        return new LoginResult(account, passkeyCredentialId);
     }
 
     /**
@@ -185,11 +190,11 @@ public class PasskeyAccountService {
 
     /** パスキーを検証し、成功したらログインの記録を更新する */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public PasskeyAccountEntity login(long passkeyChallengeId, String responseJson) {
+    public LoginResult login(long passkeyChallengeId, String responseJson) {
         var challenge = passkeyChallengeService.take(passkeyChallengeId, AUTHENTICATION);
         var data = passkeyVerifier.parseAuthentication(responseJson);
 
-        var account = transactionTemplate.execute(status -> {
+        var result = transactionTemplate.execute(status -> {
             // 持ち主をロックしてから読み直す。ロックを待つ間に、他の画面から削除されることがあるため
             var passkeyAccountId = requireNonNull(findCredential(data).getPasskeyAccountId());
             var locked = lockAccount(passkeyAccountId);
@@ -208,11 +213,12 @@ public class PasskeyAccountService {
             passkeyCredentialRepository.updateInclude(credential, SIGN_COUNT, BACKUP_STATE, LAST_USED_AT);
             locked.setLastLoginAt(now);
             passkeyAccountRepository.updateInclude(locked, LAST_LOGIN_AT);
-            return locked;
+            var passkeyCredentialId = requireNonNull(credential.getPasskeyCredentialId());
+            return new LoginResult(locked, passkeyCredentialId);
         });
 
-        log.info(logFormatter.end(methodName(), "passkeyAccountId=%d".formatted(account.getPasskeyAccountId())));
-        return account;
+        log.info(logFormatter.end(methodName(), "passkeyAccountId=%d".formatted(result.account().getPasskeyAccountId())));
+        return result;
     }
 
     /** サーバーから消えても、パソコンやスマホのパスキーは残る。登録し直すように案内する */

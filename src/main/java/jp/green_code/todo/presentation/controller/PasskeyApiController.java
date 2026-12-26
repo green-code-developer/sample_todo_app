@@ -9,7 +9,9 @@ import jp.green_code.shared.dto.MessageKey;
 import jp.green_code.shared.dto.Notification;
 import jp.green_code.shared.exception.AppBadRequestException;
 import jp.green_code.todo.domain.entity.PasskeyAccountEntity;
+import jp.green_code.todo.domain.service.PasskeyAccountService.LoginResult;
 import jp.green_code.todo.domain.service.PasskeyAccountService;
+import jp.green_code.todo.presentation.security.PasskeyLogin;
 import jp.green_code.todo.presentation.security.PasskeySession;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -40,7 +42,7 @@ import static org.springframework.web.servlet.support.RequestContextUtils.saveOu
  * ブラウザの JavaScript から呼ぶ、登録、パスキーの追加、ログインの API
  * ここでは、リクエスト・セッション・応答のやり取りだけを行う。処理の順番は PasskeyAccountService に書く
  * ログインの状態が合っているかは、SecurityConfig で検査する
- *
+ * <p>
  * いずれも「オプションの発行」→「ブラウザが認証器を呼ぶ」→「応答の検証」の順に進む
  */
 @RestController
@@ -79,8 +81,8 @@ public class PasskeyApiController {
     public ResponseEntity<Object> registration(HttpServletRequest request, HttpServletResponse response, HttpSession session, @RequestBody String responseJson) {
         return respond("notification.registration-failed", () -> {
             var pending = passkeySession.takePendingRegistration(session).orElseThrow(() -> new AppBadRequestException("登録の途中の情報がセッションにない"));
-            var account = passkeyAccountService.signUp(pending, responseJson);
-            login(request, response, account);
+            var result = passkeyAccountService.signUp(pending, responseJson);
+            login(request, response, result);
             return success(request, response, "notification.complete-signup");
         });
     }
@@ -119,8 +121,8 @@ public class PasskeyApiController {
     public ResponseEntity<Object> authentication(HttpServletRequest request, HttpServletResponse response, HttpSession session, @RequestBody String responseJson) {
         return respond("notification.login-failed", () -> {
             var passkeyChallengeId = takeChallengeId(session, AUTHENTICATION_CHALLENGE_ID);
-            var account = passkeyAccountService.login(passkeyChallengeId, responseJson);
-            login(request, response, account);
+            var result = passkeyAccountService.login(passkeyChallengeId, responseJson);
+            login(request, response, result);
             return success(request, response, "notification.complete-login");
         });
     }
@@ -143,8 +145,12 @@ public class PasskeyApiController {
         return passkeySession.takeChallengeId(session, attribute).orElseThrow(() -> new AppBadRequestException("チャレンジの ID がセッションにない"));
     }
 
-    private void login(HttpServletRequest request, HttpServletResponse response, PasskeyAccountEntity account) {
-        passkeySession.login(request, response, requireNonNull(account.getPasskeyAccountId()), requireNonNull(account.getLastLoginAt()));
+    private void login(HttpServletRequest request, HttpServletResponse response, LoginResult result) {
+        var account = result.account();
+        var passkeyAccountId = requireNonNull(account.getPasskeyAccountId());
+        var loggedInAt = requireNonNull(account.getLastLoginAt());
+        var login = new PasskeyLogin(passkeyAccountId, result.passkeyCredentialId(), loggedInAt);
+        passkeySession.login(request, response, login);
     }
 
     /** 案内画面を開き直させ、そこで通知メッセージを出す */

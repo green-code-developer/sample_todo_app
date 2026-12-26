@@ -11,7 +11,6 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,9 +31,8 @@ public class PasskeySession {
      * ログイン状態にする
      * セッションは作り直す。ログイン前のセッション ID を使い続けると、その ID を知る他人に乗っ取られるため
      */
-    public void login(HttpServletRequest request, HttpServletResponse response, long passkeyAccountId, OffsetDateTime loggedInAt) {
+    public void login(HttpServletRequest request, HttpServletResponse response, PasskeyLogin login) {
         logout(request);
-        var login = new PasskeyLogin(passkeyAccountId, loggedInAt);
         var context = SecurityContextHolder.createEmptyContext();
         // パスキーの検証は済んでいるので、認証済みとして入れる
         context.setAuthentication(new PreAuthenticatedAuthenticationToken(login, null, List.of()));

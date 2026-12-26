@@ -43,8 +43,20 @@
     display: none;
   }
 }
-.app-passkey-credential form {
+/* 削除ボタンと、今回のログインに使った印。どちらも出ないことがあるので、余白は中の要素に付ける */
+.app-passkey-credential-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+}
+.app-passkey-credential-footer > * {
   margin-top: 1rem;
+}
+/* 押せるように見えないよう、枠や背景を付けず文字だけにする */
+.app-passkey-used {
+  color: var(--app-name-color);
+  font-weight: bold;
 }
 /* 狭い画面では項目名と値を縦に並べる */
 @media screen and (max-width: 767px) {

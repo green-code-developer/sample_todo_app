@@ -10,6 +10,7 @@ import jp.green_code.todo.domain.entity.PasskeyCredentialEntity;
 import jp.green_code.todo.domain.service.PasskeyAccountService;
 import jp.green_code.todo.domain.service.PasskeyAuthenticatorNames;
 import jp.green_code.todo.domain.service.PasskeyNicknameSuggester;
+import jp.green_code.todo.presentation.security.PasskeyLogin;
 import jp.green_code.todo.presentation.security.PasskeySession;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Controller;
@@ -71,22 +72,29 @@ public class PasskeyController {
         if (account == null) {
             mav.addObject("suggestedName", PasskeyNicknameSuggester.suggest(LocalDate.now(zoneId)));
         } else {
+            var login = currentLogin().orElseThrow();
             var credentials = passkeyAccountService.findCredentials(requireNonNull(account.getPasskeyAccountId()));
             var expiresAt = requireNonNull(account.getLastLoginAt()).plusDays(appProperties.passkey().retentionDays());
-            mav.addObject("loggedInAt", format(currentLogin().orElseThrow().loggedInAt(), FORMAT_YMD_HM));
+            mav.addObject("loggedInAt", format(login.loggedInAt(), FORMAT_YMD_HM));
             mav.addObject("expiresOn", format(expiresAt, FORMAT_YMD));
-            mav.addObject("credentials", credentials.stream().map(this::toRow).toList());
+            mav.addObject("credentials", credentials.stream().map(c -> toRow(c, login)).toList());
         }
         return mav;
     }
 
-    /** パスキーの一覧の 1 件 */
-    public record CredentialRow(long passkeyCredentialId, String createdAt, String lastUsedAt, boolean backupEligible, boolean backupState, String transports, UUID aaguid, String authenticatorName) {
+    /**
+     * パスキーの一覧の 1 件
+     *
+     * @param usedForLogin 今回のログインに使ったパスキーなら true
+     */
+    public record CredentialRow(long passkeyCredentialId, boolean usedForLogin, String createdAt, String lastUsedAt, boolean backupEligible, boolean backupState, String transports, UUID aaguid, String authenticatorName) {
     }
 
-    private CredentialRow toRow(PasskeyCredentialEntity entity) {
+    private CredentialRow toRow(PasskeyCredentialEntity entity, PasskeyLogin login) {
+        long passkeyCredentialId = requireNonNull(entity.getPasskeyCredentialId());
         return new CredentialRow(
-                requireNonNull(entity.getPasskeyCredentialId()),
+                passkeyCredentialId,
+                passkeyCredentialId == login.passkeyCredentialId(),
                 format(entity.getCreatedAt(), FORMAT_YMD_HM),
                 format(entity.getLastUsedAt(), FORMAT_YMD_HM),
                 entity.getBackupEligible(),
