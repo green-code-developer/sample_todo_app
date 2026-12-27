@@ -1,6 +1,8 @@
 package jp.green_code.shared.dto;
 
-public record Notification(NotificationType type, MessageKey messageKey) {
+import java.io.Serializable;
+
+public record Notification(NotificationType type, MessageKey messageKey) implements Serializable {
     public static final String NOTIFICATION = "notification";
 
     public enum NotificationType {

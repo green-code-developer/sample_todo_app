@@ -10,7 +10,7 @@
 
 ### 1.2 できないこと
 
-- 認証は実装なし（デモ画面の操作を容易にするため）
+- Todo の画面に認証はなし（デモ画面の操作を容易にするため）。パスキー認証は、Todo とは別の画面（`/passkey`）で試せる
 - lombok は導入しない（Java 標準record を多用）
 
 ## 1.3 構成
@@ -54,7 +54,7 @@ cd [プロジェクトルートのパス]
 
 以下の URL にアクセスすると Todo 一覧画面が表示されます
 
-http://localhost:56480
+http://localhost:61120
 
 ## 3. 補足
 
@@ -64,6 +64,7 @@ http://localhost:56480
     - todo
         - domain (ビジネスロジック・エンティティ・リポジトリ)
         - presentation (Controller・Web関連)
+        - パスキー認証も同じパッケージに置き、クラス名を Passkey で始めて区別する
     - shared (共通ユーティリティ・プロジェクト横断的)
 
 ### 3.2 ErrorProne + NullAway

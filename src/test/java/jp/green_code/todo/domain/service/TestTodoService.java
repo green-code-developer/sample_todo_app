@@ -10,8 +10,13 @@ import jp.green_code.shared.dto.Validated.Valid;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+
+import java.util.List;
 
 import static jp.green_code.todo.TestSupportService.makeLongString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,6 +59,28 @@ public class TestTodoService {
         var result = todoService.save(dto);
         assertInstanceOf(Invalid.class, result);
         assertFalse(((Invalid<TodoEntity>) result).errors().get("detail").errors().isEmpty());
+    }
+
+    // 改行や ESC（端末の表示を操作できる）を含む値を送られても、ログに偽の行を作られない
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void logIsOneLine(CapturedOutput output) {
+        var searchDto = new TodoSearchDto();
+        searchDto.setWord("x\nEND word");
+        searchDto.setStatus("x\r\nEND status");
+        todoService.search(searchDto);
+
+        var dto = new TodoDto();
+        dto.setDetail("x\u001bEND detail");
+        // 行を残さないように、バリデーションエラーにする
+        dto.setTodoStatus("@");
+        todoService.save(dto);
+
+        for (var value : List.of("END word", "END status", "END detail")) {
+            assertTrue(output.getOut().contains("x " + value), value);
+            assertFalse(output.getOut().contains("\n" + value), value);
+            assertFalse(output.getOut().contains("\u001b" + value), value);
+        }
     }
 
     @Test

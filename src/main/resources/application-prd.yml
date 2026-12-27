@@ -28,3 +28,6 @@ spring:
 
 app:
   name: やること
+  domain: todo.green-code.jp
+  # ローカルの値はポート番号を含むので、本番でも必ず上書きする
+  url: https://${app.domain}
